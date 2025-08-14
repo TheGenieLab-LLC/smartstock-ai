@@ -14,8 +14,8 @@ class DashboardController extends Controller
 
     public function index(Request $request): View
     {
-        $shop = $request->user();
-
+        $shop = Shop::where("shop_domain",$request->get('shop'))->first();
+        //print_r($shop);die;
         $dashboardData = [
             'total_products' => $shop->products()->count(),
             'total_forecasts' => $shop->forecasts()->where('forecast_date', '>=', now())->count(),
