@@ -81,8 +81,8 @@ cat > package.json << 'EOF'
     },
     "dependencies": {
         "@shopify/polaris": "^12.0.0",
-        "@shopify/app-bridge": "^4.0.0",
-        "@shopify/app-bridge-react": "^4.0.0",
+        "@shopify/app-bridge": "^3.7.10"
+        "@shopify/app-bridge-react": "^3.7.10",
         "react": "^18.2.0",
         "react-dom": "^18.2.0",
         "axios": "^1.6.0"
@@ -223,7 +223,7 @@ async def predict_demand(request: PredictionRequest):
     try:
         # Convert to DataFrame
         df = pd.DataFrame([item.dict() for item in request.sales_data])
-        
+
         if df.empty:
             # Return zero predictions for empty data
             predictions = []
@@ -236,13 +236,13 @@ async def predict_demand(request: PredictionRequest):
                     "confidence": 0.5
                 })
             return {"predictions": predictions}
-        
+
         df['date'] = pd.to_datetime(df['date'])
         df = df.sort_values('date')
-        
+
         # Simple moving average for now (will be enhanced)
         recent_avg = df['quantity'].tail(7).mean()
-        
+
         predictions = []
         for i in range(request.forecast_days):
             pred_quantity = max(0, round(recent_avg))
@@ -253,7 +253,7 @@ async def predict_demand(request: PredictionRequest):
                 "model": "moving_average",
                 "confidence": 0.7
             })
-        
+
         return {
             "predictions": predictions,
             "model_performance": {
@@ -262,7 +262,7 @@ async def predict_demand(request: PredictionRequest):
                 "r2_score": 0.75
             }
         }
-        
+
     except Exception as e:
         raise HTTPException(status_code=500, detail=str(e))
 
@@ -408,7 +408,7 @@ on:
 jobs:
   test-laravel:
     runs-on: ubuntu-latest
-    
+
     services:
       mysql:
         image: mysql:8.0
@@ -421,32 +421,32 @@ jobs:
 
     steps:
     - uses: actions/checkout@v4
-    
+
     - name: Setup PHP
       uses: shivammathur/setup-php@v2
       with:
         php-version: '8.2'
         extensions: mbstring, xml, ctype, iconv, intl, pdo_sqlite, mysql
-    
+
     - name: Cache Composer packages
       uses: actions/cache@v3
       with:
         path: vendor
         key: ${{ runner.os }}-composer-${{ hashFiles('**/composer.lock') }}
         restore-keys: ${{ runner.os }}-composer-
-    
+
     - name: Install Dependencies
       run: composer install --prefer-dist --no-progress
-    
+
     - name: Copy .env
       run: php -r "file_exists('.env') || copy('.env.example', '.env');"
-    
+
     - name: Generate key
       run: php artisan key:generate
-    
+
     - name: Directory Permissions
       run: chmod -R 777 storage bootstrap/cache
-    
+
     - name: Run Database Migrations
       env:
         DB_CONNECTION: mysql
@@ -456,7 +456,7 @@ jobs:
         DB_USERNAME: root
         DB_PASSWORD: password
       run: php artisan migrate --force
-    
+
     - name: Execute tests
       env:
         DB_CONNECTION: mysql
@@ -469,20 +469,20 @@ jobs:
 
   test-ml-service:
     runs-on: ubuntu-latest
-    
+
     steps:
     - uses: actions/checkout@v4
-    
+
     - name: Setup Python
       uses: actions/setup-python@v4
       with:
         python-version: '3.11'
-    
+
     - name: Install dependencies
       run: |
         pip install -r ml-requirements.txt
         pip install pytest pytest-asyncio
-    
+
     - name: Test ML service
       run: |
         cd ml-service
@@ -490,19 +490,19 @@ jobs:
 
   build-frontend:
     runs-on: ubuntu-latest
-    
+
     steps:
     - uses: actions/checkout@v4
-    
+
     - name: Setup Node.js
       uses: actions/setup-node@v4
       with:
         node-version: '18'
         cache: 'npm'
-    
+
     - name: Install dependencies
       run: npm ci
-    
+
     - name: Build frontend
       run: npm run build
 EOF
@@ -572,7 +572,7 @@ cat > README-MODERNIZATION.md << 'EOF'
 Welcome to the SmartStock AI modernization! This guide will help you upgrade your application to use:
 
 - ✅ **Laravel 12** - Latest framework with improved performance
-- ✅ **Shopify Polaris** - Modern, accessible UI components  
+- ✅ **Shopify Polaris** - Modern, accessible UI components
 - ✅ **App Bridge CDN** - Fast, embedded Shopify admin experience
 - ✅ **Advanced ML** - Ensemble models with 85%+ accuracy
 
@@ -594,7 +594,7 @@ SmartStock AI v2.0
 # Laravel dependencies
 composer install
 
-# Frontend dependencies  
+# Frontend dependencies
 npm install
 
 # ML service dependencies
@@ -697,7 +697,7 @@ php artisan shopify:webhooks:register
 The ML service supports multiple forecasting models:
 
 - **Simple Moving Average** - Fast, basic predictions
-- **Random Forest** - Feature-engineered predictions  
+- **Random Forest** - Feature-engineered predictions
 - **Prophet** - Seasonality and trend detection
 - **Ensemble** - Combines all models for best accuracy
 
@@ -709,7 +709,7 @@ The ML service supports multiple forecasting models:
 - Product performance analytics
 - Reorder point recommendations
 
-### Forecasting  
+### Forecasting
 - 30-day predictions (all plans)
 - 90-day predictions (Pro+)
 - 365-day predictions (Enterprise)
