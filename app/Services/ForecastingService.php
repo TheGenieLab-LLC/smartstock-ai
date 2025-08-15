@@ -22,7 +22,6 @@ class ForecastingService
     public function generateForecast(Product $product, int $days = 30): Collection
     {
         $cacheKey = "forecast_{$product->id}_{$days}";
-
         return Cache::remember($cacheKey, 3600, function () use ($product, $days) {
             // Get historical sales data
             $salesData = $this->prepareSalesData($product, 365); // 1 year of history
@@ -30,7 +29,6 @@ class ForecastingService
             if ($salesData->isEmpty()) {
                 return collect();
             }
-
             // Call ML service for prediction
             $predictions = $this->mlService->predict($product->id, $salesData->toArray(), $days);
 
@@ -40,7 +38,7 @@ class ForecastingService
 
             foreach ($predictions as $index => $prediction) {
                 $forecastDate = $startDate->copy()->addDays($index);
-
+                $forecastDate = Carbon::parse($forecastDate)->toDateString();
                 $forecast = Forecast::updateOrCreate([
                     'shop_id' => $product->shop_id,
                     'product_id' => $product->id,
@@ -62,7 +60,7 @@ class ForecastingService
 
     private function prepareSalesData(Product $product, int $days): Collection
     {
-        return SalesData::where('product_id', $product->id)
+        $salesData = SalesData::where('product_id', $product->id)
             ->where('sale_date', '>=', now()->subDays($days))
             ->orderBy('sale_date')
             ->get()
@@ -75,6 +73,7 @@ class ForecastingService
                 ];
             })
             ->values();
+        return $salesData;
     }
 
     public function calculateReorderPoint(Product $product): array

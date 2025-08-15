@@ -3,7 +3,7 @@
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\Auth\ShopifyAuthController;
 use App\Http\Controllers\DashboardController;
-
+use App\Http\Controllers\API\ForecastController;
 /*
 |--------------------------------------------------------------------------
 | Web Routes
@@ -23,3 +23,7 @@ Route::middleware('shop.auth')->group(function () {
     Route::get('/', [DashboardController::class, 'index'])
         ->name('dashboard');
 });
+Route::get('/forecasts', [ForecastController::class, 'index']);
+Route::get('/forecasts/{productId}', [ForecastController::class, 'show']);
+Route::post('/forecasts/generate', [ForecastController::class, 'generate']);
+Route::get('/analytics', [ForecastController::class, 'analytics']);

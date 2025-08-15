@@ -19,8 +19,8 @@ class ForecastController extends Controller
 
     public function index(Request $request): JsonResponse
     {
-        $shop = $request->user(); // Assuming authenticated shop model
-
+        //$shop = $request->user(); // Assuming authenticated shop model
+        $shop = Shop::where("shop_domain",$request->get('shop'))->first();
         $forecasts = Forecast::where('shop_id', $shop->id)
             ->with('product')
             ->when($request->product_id, fn($query) => $query->where('product_id', $request->product_id))
@@ -37,8 +37,8 @@ class ForecastController extends Controller
 
     public function show(Request $request, int $productId): JsonResponse
     {
-        $shop = $request->user();
-
+        //$shop = $request->user();
+        $shop = Shop::where("shop_domain",$request->get('shop'))->first();
         $product = Product::where('shop_id', $shop->id)
             ->where('id', $productId)
             ->firstOrFail();
@@ -69,8 +69,8 @@ class ForecastController extends Controller
             'days' => 'integer|min:7|max:365',
         ]);
 
-        $shop = $request->user();
-
+        //$shop = $request->user();
+        $shop = Shop::where("shop_domain",$request->get('shop'))->first();
         // Check plan limits
         $maxDays = $shop->canAccessFeature('long_term_forecasts') ? 365 : 30;
         $days = min($request->days ?? 30, $maxDays);
@@ -87,8 +87,8 @@ class ForecastController extends Controller
 
     public function analytics(Request $request): JsonResponse
     {
-        $shop = $request->user();
-
+        //$shop = $request->user();
+        $shop = Shop::where("shop_domain",$request->get('shop'))->first();
         $performance = $this->forecastingService->getProductPerformance($shop);
 
         $analytics = [
